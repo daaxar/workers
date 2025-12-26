@@ -1,0 +1,14 @@
+{
+  "name": "@repo/hello-world-application",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/hello-world-domain": "0.1.0",
+    "zod": "^3.23.8"
+  }
+}

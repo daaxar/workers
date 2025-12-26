@@ -1,0 +1,16 @@
+{
+  "name": "@repo/aws-hello-world",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/handler.js",
+  "types": "dist/handler.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.574.0",
+    "@aws-sdk/lib-dynamodb": "^3.574.0",
+    "@repo/hello-world-application": "0.1.0",
+    "@repo/hello-world-domain": "0.1.0"
+  }
+}

@@ -1,14 +1,16 @@
-# Project Template
+# Hello World Template (Multi-Provider)
 
-This repository is a base template for future developments. It is intended to be
-adapted per project while keeping a consistent structure, documentation style,
-and operational expectations.
+This repository provides a TypeScript "Hola mundo" implementation with a shared
+domain/application layer and two infrastructure targets:
+
+- Cloudflare Workers + Durable Objects
+- AWS Lambda + DynamoDB
 
 ## Quick Start
 
 1) Review `AGENTS.md` for mandatory operating rules.
-2) Define the scope, domain, and boundaries for the service or app.
-3) Implement features with tests, schemas, and events as required.
+2) Read `docs/PROJECT_INSTRUCTIONS.md` for architecture and process details.
+3) Install dependencies and run tests.
 
 ## Repository Layout
 
@@ -21,7 +23,7 @@ and operational expectations.
 - `data/`  Seeds, fixtures, migrations
 - `ai/`    ML pipelines and training
 
-## Conventions
+## Conventions (Required)
 
 - Keep modules small and single-purpose.
 - Use explicit tenant scoping in all layers.
@@ -32,26 +34,77 @@ and operational expectations.
 ## Development Workflow
 
 - Add new features with tests and schema validation.
-- Document changes in this README when needed.
+- Document changes in `docs/PROJECT_INSTRUCTIONS.md` when the contract evolves.
 - Keep services buildable, testable, and deployable independently.
+
+## Install
+
+```sh
+npm install
+```
 
 ## Testing
 
-Describe how to run tests for each workspace here.
-Example:
-
 ```sh
-cd servs/example-service
 npm test
 ```
 
-## Environment
+## Local Development (Docker)
 
-Describe required environment variables and defaults here.
+```sh
+docker compose up -d
+docker compose run --rm dev npm install
+docker compose run --rm dev npm run local:setup
+docker compose run --rm dev npm run local:seed
+```
 
-## Deployment
+Local DynamoDB runs on `localhost:8000`. Use `x-tenant-id` when invoking endpoints.
 
-Describe container build and run steps here.
+## AWS Lambda + DynamoDB
+
+- IaC: `infra/aws/hello-world.yaml`
+- Build artifact:
+
+```sh
+npm install
+./scripts/build-aws-artifact.sh
+```
+
+Deploy with GitHub Actions workflow `Deploy AWS` or via CloudFormation manually.
+
+## Cloudflare Workers + Durable Objects
+
+- Config: `funcs/cf-hello-world/wrangler.toml`
+- Deploy:
+
+```sh
+cd funcs/cf-hello-world
+npx wrangler deploy
+```
+
+## CI/CD
+
+- CI: `.github/workflows/ci.yml`
+- CD: `.github/workflows/deploy-aws.yml`, `.github/workflows/deploy-cloudflare.yml`
+
+## Environment Variables
+
+- `HELLO_TABLE_NAME`: DynamoDB table name
+- `DYNAMO_ENDPOINT`: DynamoDB endpoint override (local)
+- `TENANT_ID`: Seed tenant id for local scripts
+- `HELLO_KEY`: Seed key for local scripts
+- `HELLO_VALUE`: Seed value for local scripts
+
+## API Contract
+
+All requests require `x-tenant-id`.
+
+- `GET /hello?key=<key>`
+- `POST /hello` with JSON body `{ "key": "...", "value": "..." }`
+
+## Team Process
+
+See `docs/PROJECT_INSTRUCTIONS.md` for branching, reviews, and quality gates.
 
 ## License
 
