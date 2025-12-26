@@ -1,11 +1,39 @@
 {
   "files.exclude": {
-    "**/.git": true,
-    "**/.svn": true,
-    "**/.hg": true,
     "**/.DS_Store": true,
-    "**/Thumbs.db": true,
+    "**/.eslintrc.cjs": true,
+    "**/.git": true,
+    "**/.github": true,
+    "**/.gitignore": true,
     "**/.gitkeep": true,
-    "**/tsconfig.*": true
+    "**/.hg": true,
+    "**/.nvmrc": true,
+    "**/.svn": true,
+    "**/.vscode": true,
+    "**/AGENTS.md": true,
+    "**/docker-compose.yml": true,
+    "**/Dockerfile": true,
+    "**/jest.config.cjs": true,
+    "**/node_modules": true,
+    "**/package-lock.json": true,
+    "**/README.md": true,
+    "**/Thumbs.db": true,
+    "**/TODO.md": true,
+    "**/tsconfig.*": true,
+    "**/tsconfig.base.json": true,
+    "**/tsconfig.json": true
+  },
+  "search.exclude": {
+    "**/.eslintrc.cjs": false,
+    "**/.github": false,
+    "**/.gitignore": false,
+    "**/.vscode": false,
+    "**/AGENTS.md": false,
+    "**/docker-compose.yml": false,
+    "**/Dockerfile": false,
+    "**/jest.config.cjs": false,
+    "**/README.md": false,
+    "**/TODO.md": false,
+    "**/tsconfig.*": false
   }
 }
