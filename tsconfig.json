@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "@cloudflare/workers-types", "jest"]
+  },
+  "include": ["libs/**/*.ts", "funcs/**/*.ts", "tests/**/*.ts"]
+}
