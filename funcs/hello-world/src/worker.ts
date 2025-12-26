@@ -9,7 +9,7 @@ export default {
     const objectId = env.HELLO_STORE.idFromName("global");
     const stub = env.HELLO_STORE.get(objectId);
     return stub.fetch(request);
-  }
+  },
 };
 
 export { HelloWorldDurableObject };
