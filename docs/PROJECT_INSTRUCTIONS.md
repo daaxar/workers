@@ -45,10 +45,12 @@ HelloWorld/
     UI/
       Controller/
       Request/
+  Bootstrap/
 ```
 
 Infrastructure implementations (AWS, Cloudflare, local) must conform to the
-same structure under their service folders.
+same structure under their service folders. A single function package (`funcs/hello-world`)
+hosts multiple infrastructure implementations and bootstraps.
 
 ## Multi-Tenancy Rules
 
@@ -59,6 +61,11 @@ same structure under their service folders.
 ## Shared Code Strategy
 
 - `libs/hello-world` contains Domain and Application layers for HelloWorld
+## Bootstrap Requirements
+
+- Every deployment target must have a dedicated bootstrap file that initializes
+  dependencies (Lambda + Cloudflare are mandatory).
+- Dependency injection is recommended but not required.
 - Infrastructure adapters are implemented per provider:
   - DynamoDB repository and Lambda handler
   - Durable Object repository and Worker handler

@@ -1,5 +1,5 @@
 {
-  "name": "@repo/aws-hello-world",
+  "name": "@repo/hello-world-func",
   "version": "0.1.0",
   "private": true,
   "main": "dist/handler.js",
@@ -11,5 +11,8 @@
     "@aws-sdk/client-dynamodb": "^3.574.0",
     "@aws-sdk/lib-dynamodb": "^3.574.0",
     "@repo/hello-world": "0.2.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.57.0"
   }
 }

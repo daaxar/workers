@@ -9,7 +9,7 @@ This folder documents Cloudflare deployment expectations for the Hello World wor
 
 ## Deploy
 
-From `funcs/cf-hello-world`:
+From `funcs/hello-world`:
 
 ```sh
 npx wrangler deploy

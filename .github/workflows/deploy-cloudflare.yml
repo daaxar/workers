@@ -17,7 +17,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Deploy Worker
-        working-directory: funcs/cf-hello-world
+        working-directory: funcs/hello-world
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

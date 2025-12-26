@@ -8,7 +8,7 @@ ZIP_PATH="$ROOT_DIR/dist/aws-hello-world.zip"
 mkdir -p "$OUTPUT_DIR"
 
 ./node_modules/.bin/esbuild \
-  "$ROOT_DIR/funcs/aws-hello-world/src/handler.ts" \
+  "$ROOT_DIR/funcs/hello-world/src/handler.ts" \
   --bundle \
   --platform=node \
   --target=node20 \

@@ -1,7 +1,7 @@
 # Hello World Template (Multi-Provider)
 
 This repository provides a TypeScript "Hola mundo" implementation with a shared
-domain/application layer and two infrastructure targets:
+domain/application layer and a single function package with two bootstraps:
 
 - Cloudflare Workers + Durable Objects
 - AWS Lambda + DynamoDB
@@ -57,7 +57,12 @@ HelloWorld/
     UI/
       Controller/
       Request/
+  Bootstrap/
 ```
+
+Bootstraps live in `funcs/hello-world/src/HelloWorld/Infrastructure/Bootstrap`:
+- `LambdaBootstrap.ts` initializes DynamoDB + event bus and returns a handler.
+- `CloudflareBootstrap.ts` initializes Durable Object storage + event bus.
 
 ## Development Workflow
 
@@ -115,11 +120,11 @@ Deploy with GitHub Actions workflow `Deploy AWS` or via CloudFormation manually.
 
 ## Cloudflare Workers + Durable Objects
 
-- Config: `funcs/cf-hello-world/wrangler.toml`
+- Config: `funcs/hello-world/wrangler.toml`
 - Deploy:
 
 ```sh
-cd funcs/cf-hello-world
+cd funcs/hello-world
 npx wrangler deploy
 ```
 

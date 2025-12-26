@@ -1,13 +1,11 @@
 import {
   GetHelloRequestSchema,
   GetHelloResponseSchema,
-  HelloWorldService,
   NotFoundError,
   SetHelloRequestSchema,
   SetHelloResponseSchema
 } from "@repo/hello-world";
-import { DynamoHelloRepository } from "../../Persistence/DynamoHelloRepository";
-import { ConsoleEventBus } from "./ConsoleEventBus";
+import type { HelloWorldService } from "@repo/hello-world";
 
 type ApiGatewayEvent = {
   headers?: Record<string, string | undefined>;
@@ -55,24 +53,15 @@ const mapError = (error: unknown): ApiGatewayResponse => {
   return jsonResponse(400, { error: "bad_request", message: "Invalid request" });
 };
 
-export const handler = async (event: ApiGatewayEvent): Promise<ApiGatewayResponse> => {
-  const tableName = process.env.HELLO_TABLE_NAME;
-  if (!tableName) {
-    return jsonResponse(500, { error: "config_error", message: "HELLO_TABLE_NAME is required" });
-  }
+export const createHelloWorldHandler =
+  (service: HelloWorldService) =>
+  async (event: ApiGatewayEvent): Promise<ApiGatewayResponse> => {
+    const tenantId = getTenantId(event.headers);
+    if (!tenantId) {
+      return jsonResponse(400, { error: "bad_request", message: "x-tenant-id is required" });
+    }
 
-  const tenantId = getTenantId(event.headers);
-  if (!tenantId) {
-    return jsonResponse(400, { error: "bad_request", message: "x-tenant-id is required" });
-  }
-
-  const method = event.requestContext?.http?.method ?? "GET";
-  const repository = new DynamoHelloRepository({
-    tableName,
-    endpoint: process.env.DYNAMO_ENDPOINT
-  });
-  const eventBus = new ConsoleEventBus();
-  const service = new HelloWorldService(repository, eventBus);
+    const method = event.requestContext?.http?.method ?? "GET";
 
   try {
     if (method === "POST") {
@@ -94,14 +83,14 @@ export const handler = async (event: ApiGatewayEvent): Promise<ApiGatewayRespons
     const response = await service.getHello(request);
     const validated = GetHelloResponseSchema.parse(response);
     return jsonResponse(200, validated);
-  } catch (error) {
-    console.log(
-      JSON.stringify({
-        level: "error",
-        message: "hello_world_handler_error",
-        error: error instanceof Error ? error.message : String(error)
-      })
-    );
-    return mapError(error);
-  }
-};
+    } catch (error) {
+      console.log(
+        JSON.stringify({
+          level: "error",
+          message: "hello_world_handler_error",
+          error: error instanceof Error ? error.message : String(error)
+        })
+      );
+      return mapError(error);
+    }
+  };

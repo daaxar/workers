@@ -1,18 +1,12 @@
 import {
   GetHelloRequestSchema,
   GetHelloResponseSchema,
-  HelloWorldService,
   NotFoundError,
   SetHelloRequestSchema,
   SetHelloResponseSchema
 } from "@repo/hello-world";
-import type { DomainEventBus, HelloRepository } from "@repo/hello-world";
-import { DurableObjectHelloRepository } from "../../Persistence/DurableObjectHelloRepository";
-import { ConsoleEventBus } from "./ConsoleEventBus";
-
-type DurableObjectState = {
-  storage: DurableObjectStorage;
-};
+import type { HelloWorldService } from "@repo/hello-world";
+import { createCloudflareService } from "../../Bootstrap/CloudflareBootstrap";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -26,14 +20,10 @@ const getTenantId = (headers: Headers) =>
   headers.get("x-tenant-id") ?? headers.get("X-Tenant-Id");
 
 export class HelloWorldDurableObject {
-  private readonly repository: HelloRepository;
-  private readonly eventBus: DomainEventBus;
   private readonly service: HelloWorldService;
 
   constructor(state: DurableObjectState) {
-    this.repository = new DurableObjectHelloRepository(state.storage);
-    this.eventBus = new ConsoleEventBus();
-    this.service = new HelloWorldService(this.repository, this.eventBus);
+    this.service = createCloudflareService(state);
   }
 
   async fetch(request: Request): Promise<Response> {

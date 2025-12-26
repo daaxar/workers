@@ -1,7 +1,7 @@
 require("ts-node/register");
 require("tsconfig-paths/register");
 
-const { handler } = require("../funcs/aws-hello-world/src/handler");
+const { handler } = require("../funcs/hello-world/src/handler");
 
 process.env.HELLO_TABLE_NAME =
   process.env.HELLO_TABLE_NAME || "hello-world-values";
