@@ -61,6 +61,7 @@ hosts multiple infrastructure implementations and bootstraps.
 ## Shared Code Strategy
 
 - `libs/hello-world` contains Domain and Application layers for HelloWorld
+
 ## Bootstrap Requirements
 
 - Every deployment target must have a dedicated bootstrap file that initializes
@@ -79,13 +80,99 @@ Endpoints support:
 
 Both routes require `x-tenant-id`.
 
+## Sequence Diagrams
+
+### AWS Lambda + DynamoDB (GET/POST)
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant APIGW as API Gateway
+  participant Lambda
+  participant Service as HelloWorldService
+  participant Repo as DynamoHelloRepository
+  participant DDB as DynamoDB
+  participant Bus as ConsoleEventBus
+
+  Client->>APIGW: GET /hello?key=...
+  APIGW->>Lambda: Invoke handler
+  Lambda->>Service: getHello(tenantId, key)
+  Service->>Repo: getByKey(tenantId, key)
+  Repo->>DDB: GetItem(tenantId, key)
+  DDB-->>Repo: Item
+  Repo-->>Service: HelloValue
+  Service-->>Lambda: Response DTO
+  Lambda-->>APIGW: 200 OK
+  APIGW-->>Client: Response
+
+  Client->>APIGW: POST /hello {key, value}
+  APIGW->>Lambda: Invoke handler
+  Lambda->>Service: setHello(tenantId, key, value)
+  Service->>Repo: setValue(tenantId, key, value)
+  Repo->>DDB: PutItem(tenantId, key, value)
+  DDB-->>Repo: OK
+  Service->>Bus: publish(HelloValueSetEvent)
+  Bus-->>Service: OK
+  Service-->>Lambda: Response DTO
+  Lambda-->>APIGW: 200 OK
+  APIGW-->>Client: Response
+```
+
+Explanation:
+
+- API Gateway triggers Lambda which validates input/output schemas and enforces tenant scoping.
+- Writes emit a domain event after persistence.
+
+### Cloudflare Workers + Durable Objects (GET/POST)
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant Worker
+  participant DO as Durable Object
+  participant Service as HelloWorldService
+  participant Repo as DurableObjectHelloRepository
+  participant Storage as DO Storage
+  participant Bus as ConsoleEventBus
+
+  Client->>Worker: GET /hello?key=...
+  Worker->>DO: fetch(request)
+  DO->>Service: getHello(tenantId, key)
+  Service->>Repo: getByKey(tenantId, key)
+  Repo->>Storage: get(tenantId::key)
+  Storage-->>Repo: value
+  Repo-->>Service: HelloValue
+  Service-->>DO: Response DTO
+  DO-->>Worker: 200 OK
+  Worker-->>Client: Response
+
+  Client->>Worker: POST /hello {key, value}
+  Worker->>DO: fetch(request)
+  DO->>Service: setHello(tenantId, key, value)
+  Service->>Repo: setValue(tenantId, key, value)
+  Repo->>Storage: put(tenantId::key, value)
+  Storage-->>Repo: OK
+  Service->>Bus: publish(HelloValueSetEvent)
+  Bus-->>Service: OK
+  Service-->>DO: Response DTO
+  DO-->>Worker: 200 OK
+  Worker-->>Client: Response
+```
+
+Explanation:
+
+- The Worker routes requests to a Durable Object instance for storage.
+- Domain events are emitted after writes, keeping flow consistent with Lambda.
+
 ## CI/CD Expectations
 
 - GitHub Actions is the default CI/CD pipeline.
 - CI runs tests on every push and pull request.
 - CI runs linting and type checks before deployment.
-- Deployment workflows are manual (`workflow_dispatch`) and expect secrets:
-  - AWS: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- Deployment workflows trigger on push to `deploy/lambda` and `deploy/cloudflare`.
+- Manual runs (`workflow_dispatch`) are also supported.
+- Required secrets:
+  - AWS: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_LAMBDA_ARTIFACT_BUCKET`
   - Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 
 ## Local Development (Docker)
@@ -97,6 +184,45 @@ Both routes require `x-tenant-id`.
 - Invoke the Lambda handler locally:
   - `npm run local:get`
   - `npm run local:set`
+
+## Deployment From Scratch
+
+### AWS Lambda + DynamoDB
+
+Prerequisites:
+
+- AWS account with permissions for Lambda, API Gateway, DynamoDB, IAM, S3, CloudFormation
+- An S3 bucket for Lambda artifacts
+- GitHub Secrets:
+  - `AWS_ACCESS_KEY_ID`
+  - `AWS_SECRET_ACCESS_KEY`
+  - `AWS_LAMBDA_ARTIFACT_BUCKET`
+
+Steps:
+
+1. Ensure the S3 bucket exists and the secrets are set.
+2. Push to branch `deploy/lambda` to trigger automatic deployment.
+3. Alternatively, run the workflow manually with inputs:
+   - `stack-name`, `s3-bucket`, `region`
+
+Outputs:
+
+- CloudFormation outputs the HTTP API endpoint.
+
+### Cloudflare Workers + Durable Objects
+
+Prerequisites:
+
+- Cloudflare account with Workers and Durable Objects enabled
+- GitHub Secrets:
+  - `CLOUDFLARE_API_TOKEN`
+  - `CLOUDFLARE_ACCOUNT_ID`
+
+Steps:
+
+1. Ensure `wrangler.toml` is configured (name, bindings).
+2. Push to branch `deploy/cloudflare` to trigger automatic deployment.
+3. Alternatively, run the workflow manually.
 
 ## Team Processes
 

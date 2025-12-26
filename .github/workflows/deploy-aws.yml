@@ -1,6 +1,9 @@
 name: Deploy AWS
 
 on:
+  push:
+    branches:
+      - "deploy/lambda"
   workflow_dispatch:
     inputs:
       stack-name:
@@ -35,17 +38,17 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ inputs.region }}
+          aws-region: ${{ inputs.region || 'us-east-1' }}
       - name: Upload Artifact
         run: |
           aws s3 cp dist/aws-hello-world.zip \
-            s3://${{ inputs.s3-bucket }}/hello-world/aws-hello-world.zip
+            s3://${{ inputs.s3-bucket || secrets.AWS_LAMBDA_ARTIFACT_BUCKET }}/hello-world/aws-hello-world.zip
       - name: Deploy CloudFormation
         run: |
           aws cloudformation deploy \
-            --stack-name ${{ inputs.stack-name }} \
+            --stack-name ${{ inputs.stack-name || 'hello-world' }} \
             --template-file infra/aws/hello-world.yaml \
             --capabilities CAPABILITY_NAMED_IAM \
             --parameter-overrides \
-              LambdaCodeS3Bucket=${{ inputs.s3-bucket }} \
+              LambdaCodeS3Bucket=${{ inputs.s3-bucket || secrets.AWS_LAMBDA_ARTIFACT_BUCKET }} \
               LambdaCodeS3Key=hello-world/aws-hello-world.zip

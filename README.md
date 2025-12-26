@@ -132,6 +132,7 @@ npx wrangler deploy
 
 - CI: `.github/workflows/ci.yml`
 - CD: `.github/workflows/deploy-aws.yml`, `.github/workflows/deploy-cloudflare.yml`
+- Deployment triggers: push to `deploy/lambda` or `deploy/cloudflare` (manual runs also supported)
 
 ## Environment Variables
 

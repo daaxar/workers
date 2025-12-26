@@ -1,6 +1,9 @@
 name: Deploy Cloudflare
 
 on:
+  push:
+    branches:
+      - "deploy/cloudflare"
   workflow_dispatch:
 
 jobs:
