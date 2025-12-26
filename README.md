@@ -12,10 +12,11 @@ and operational expectations.
 
 ## Repository Layout
 
-- `apps/`  Static SPAs
-- `servs/` Long-running backend services
-- `funcs/` Serverless or short-lived jobs
+- `apps/`  Client applications (web, mobile, terminal, etc.)
+- `servs/` Dockerized services, commonly run on AWS Fargate
+- `funcs/` Serverless or short-lived jobs (e.g., AWS Lambda)
 - `libs/`  Shared domain, utilities, SDKs
+- `pkgs/`  Publishable libraries for use outside the monorepo
 - `infra/` Containers, orchestration, IaC
 - `data/`  Seeds, fixtures, migrations
 - `ai/`    ML pipelines and training
