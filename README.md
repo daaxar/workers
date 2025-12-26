@@ -60,6 +60,13 @@ docker compose run --rm dev npm run local:seed
 
 Local DynamoDB runs on `localhost:8000`. Use `x-tenant-id` when invoking endpoints.
 
+To invoke the AWS handler locally (no HTTP server required):
+
+```sh
+npm run local:get
+npm run local:set
+```
+
 ## AWS Lambda + DynamoDB
 
 - IaC: `infra/aws/hello-world.yaml`

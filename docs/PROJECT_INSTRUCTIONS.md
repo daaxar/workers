@@ -56,6 +56,9 @@ Both routes require `x-tenant-id`.
 - Initialize and seed the local table via scripts:
   - `npm run local:setup`
   - `npm run local:seed`
+- Invoke the Lambda handler locally:
+  - `npm run local:get`
+  - `npm run local:set`
 
 ## Team Processes
 

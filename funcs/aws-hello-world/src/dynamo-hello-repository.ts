@@ -19,7 +19,13 @@ export class DynamoHelloRepository implements HelloRepository {
     const client =
       params.client ??
       new DynamoDBClient({
-        endpoint: params.endpoint
+        endpoint: params.endpoint,
+        credentials: params.endpoint
+          ? {
+              accessKeyId: "local",
+              secretAccessKey: "local"
+            }
+          : undefined
       });
     this.docClient = DynamoDBDocumentClient.from(client, {
       marshallOptions: { removeUndefinedValues: true }

@@ -8,7 +8,12 @@ const tenantId = process.env.TENANT_ID || "tenant-local";
 const key = process.env.HELLO_KEY || "greeting";
 const value = process.env.HELLO_VALUE || "Hola mundo";
 
-const client = new DynamoDBClient({ region, endpoint });
+const credentials = {
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID || "local",
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "local"
+};
+
+const client = new DynamoDBClient({ region, endpoint, credentials });
 
 const seed = async () => {
   await client.send(

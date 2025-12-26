@@ -3,6 +3,11 @@
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "Node",
+    "baseUrl": ".",
+    "paths": {
+      "@repo/hello-world-domain": ["libs/hello-world-domain/src/index.ts"],
+      "@repo/hello-world-application": ["libs/hello-world-application/src/index.ts"]
+    },
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
