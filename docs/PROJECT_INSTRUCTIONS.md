@@ -18,6 +18,37 @@ are isolated to infrastructure or deployment-time wiring.
 - All reads and writes must be tenant-scoped
 - Every domain write emits a versioned domain event
 - Input and output must be validated with schemas
+- SOLID is mandatory for all classes and services
+
+## Folder Structure (HelloWorld)
+
+Each bounded context uses a strict, explicit folder layout:
+
+```
+HelloWorld/
+  Application/
+    Error/
+    Service/
+    UseCase/
+      Create/
+        DTO/
+      Find/
+        DTO/
+  Domain/
+    Event/
+    Model/
+    Repository/
+    ValueObject/
+  Infrastructure/
+    Error/
+    Persistence/
+    UI/
+      Controller/
+      Request/
+```
+
+Infrastructure implementations (AWS, Cloudflare, local) must conform to the
+same structure under their service folders.
 
 ## Multi-Tenancy Rules
 
@@ -27,8 +58,7 @@ are isolated to infrastructure or deployment-time wiring.
 
 ## Shared Code Strategy
 
-- `libs/hello-world-domain` contains models, ports, and event contracts
-- `libs/hello-world-application` contains use cases and Zod schemas
+- `libs/hello-world` contains Domain and Application layers for HelloWorld
 - Infrastructure adapters are implemented per provider:
   - DynamoDB repository and Lambda handler
   - Durable Object repository and Worker handler
@@ -46,6 +76,7 @@ Both routes require `x-tenant-id`.
 
 - GitHub Actions is the default CI/CD pipeline.
 - CI runs tests on every push and pull request.
+- CI runs linting and type checks before deployment.
 - Deployment workflows are manual (`workflow_dispatch`) and expect secrets:
   - AWS: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
   - Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
@@ -68,6 +99,9 @@ Both routes require `x-tenant-id`.
   - Clear summary and scope
   - Test coverage notes
   - Linked issue or requirement
+- Automatic tooling:
+  - ESLint for TypeScript (`npm run lint`)
+  - Type checks (`npm run typecheck`)
 - Reviews must verify:
   - Tenant scoping
   - Schema validation

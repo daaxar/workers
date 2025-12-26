@@ -1,4 +1,4 @@
-import { HelloWorldDurableObject } from "./durable-object";
+import { HelloWorldDurableObject } from "./HelloWorld/Infrastructure/UI/Controller/HelloWorldDurableObject";
 
 export interface Env {
   HELLO_STORE: DurableObjectNamespace;

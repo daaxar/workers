@@ -30,6 +30,34 @@ domain/application layer and two infrastructure targets:
 - Validate all input and output with schemas.
 - Emit domain events on every write.
 - Prefer clean architecture layering.
+- Follow SOLID principles for all classes and services.
+
+## Domain Structure (HelloWorld)
+
+The HelloWorld bounded context follows a strict layered structure:
+
+```
+HelloWorld/
+  Application/
+    Error/
+    Service/
+    UseCase/
+      Create/
+        DTO/
+      Find/
+        DTO/
+  Domain/
+    Event/
+    Model/
+    Repository/
+    ValueObject/
+  Infrastructure/
+    Error/
+    Persistence/
+    UI/
+      Controller/
+      Request/
+```
 
 ## Development Workflow
 
@@ -47,6 +75,12 @@ npm install
 
 ```sh
 npm test
+```
+
+## Linting
+
+```sh
+npm run lint
 ```
 
 ## Local Development (Docker)
