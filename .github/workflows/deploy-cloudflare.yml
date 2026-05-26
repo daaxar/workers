@@ -3,12 +3,62 @@ name: Deploy Cloudflare
 on:
   push:
     branches:
-      - "deploy/cloudflare"
+      - main
+      - develop
+    paths:
+      - ".github/workflows/deploy-cloudflare.yml"
+      - "funcs/**"
+      - "package-lock.json"
+      - "package.json"
+      - "scripts/**"
   workflow_dispatch:
+    inputs:
+      project:
+        description: Deployable project key or path under funcs/
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  detect:
     runs-on: ubuntu-latest
+    outputs:
+      environment_name: ${{ steps.select.outputs.environment_name }}
+      project_dir: ${{ steps.select.outputs.project_dir }}
+      should_deploy: ${{ steps.select.outputs.should_deploy }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - name: Install
+        run: npm ci
+      - name: Select Deploy Target
+        id: select
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          DEPLOY_PROJECT: ${{ github.event.inputs.project || '' }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before || '' }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run deploy:select -- --provider cloudflare
+
+  deploy:
+    needs: detect
+    if: needs.detect.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ needs.detect.outputs.environment_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,7 +70,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Deploy Worker
-        working-directory: funcs/hello-world
+        working-directory: ${{ needs.detect.outputs.project_dir }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

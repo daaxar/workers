@@ -1,6 +1,6 @@
 # Cloudflare Workers Deployment
 
-This folder documents Cloudflare deployment expectations for the Hello World worker.
+This folder documents Cloudflare deployment expectations for deployable workers.
 
 ## Required Bindings
 
@@ -9,7 +9,7 @@ This folder documents Cloudflare deployment expectations for the Hello World wor
 
 ## Deploy
 
-From `funcs/hello-world`:
+From the deployable workspace directory (for example `funcs/hello-world`):
 
 ```sh
 npx wrangler deploy

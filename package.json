@@ -12,12 +12,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
+    "deploy:select": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/deploy/select-project.ts",
+    "build:aws:artifact": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/deploy/build-aws-artifact.ts",
     "local:setup": "node scripts/local-dynamodb-setup.js",
     "local:seed": "node scripts/local-seed.js",
     "local:get": "node scripts/local-invoke-aws.js",
     "local:set": "METHOD=POST node scripts/local-invoke-aws.js"
   },
   "devDependencies": {
+    "aws-cdk": "^2.1029.0",
+    "aws-cdk-lib": "^2.198.0",
     "@cloudflare/workers-types": "^4.20240529.0",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.2",
@@ -29,6 +33,7 @@
     "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "constructs": "^10.4.2"
   }
 }

@@ -106,17 +106,19 @@ npm run local:get
 npm run local:set
 ```
 
-## AWS Lambda + DynamoDB
+## AWS Lambda via CDK
 
-- IaC: `infra/aws/hello-world.yaml`
+- Deploy contract: `funcs/*/.deploy.json`
+- AWS deploy uses CDK with convention-based defaults
 - Build artifact:
 
 ```sh
 npm install
-./scripts/build-aws-artifact.sh
+./scripts/build-aws-artifact.sh hello-world
 ```
 
-Deploy with GitHub Actions workflow `Deploy AWS` or via CloudFormation manually.
+Deploy automatically from `main` or `develop` when exactly one deployable
+workspace changes, or run `Deploy AWS` manually with a `project` input.
 
 ## Cloudflare Workers + Durable Objects
 
@@ -132,7 +134,33 @@ npx wrangler deploy
 
 - CI: `.github/workflows/ci.yml`
 - CD: `.github/workflows/deploy-aws.yml`, `.github/workflows/deploy-cloudflare.yml`
-- Deployment triggers: push to `deploy/lambda` or `deploy/cloudflare` (manual runs also supported)
+- Deployable workspaces live in `funcs/*` and must define `.deploy.json`
+- Branch to environment mapping:
+  - `main` → `production`
+  - `develop` → `staging`
+  - any other branch → `preview`
+- Deployment triggers: push to `main` or `develop` when exactly one deployable
+  function changes (manual runs also supported)
+
+### `.deploy.json`
+
+Minimal contract:
+
+```json
+{
+  "name": "hello-world"
+}
+```
+
+Optional fields:
+
+- `handler`
+- `runtime`
+- `memory`
+- `timeout`
+- `architecture`
+- `publish`
+- `providers`
 
 ## Environment Variables
 

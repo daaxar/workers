@@ -3,24 +3,65 @@ name: Deploy AWS
 on:
   push:
     branches:
-      - "deploy/lambda"
+      - main
+      - develop
+    paths:
+      - ".github/workflows/deploy-aws.yml"
+      - "funcs/**"
+      - "package-lock.json"
+      - "package.json"
+      - "scripts/**"
   workflow_dispatch:
     inputs:
-      stack-name:
-        description: CloudFormation stack name
+      project:
+        description: Deployable project key or path under funcs/
         required: true
-        default: hello-world
-      s3-bucket:
-        description: S3 bucket for Lambda artifacts
-        required: true
-      region:
-        description: AWS region
-        required: true
-        default: us-east-1
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-aws-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  detect:
     runs-on: ubuntu-latest
+    outputs:
+      aws_region: ${{ steps.select.outputs.aws_region }}
+      environment_name: ${{ steps.select.outputs.environment_name }}
+      project_dir: ${{ steps.select.outputs.project_dir }}
+      project_key: ${{ steps.select.outputs.project_key }}
+      should_deploy: ${{ steps.select.outputs.should_deploy }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - name: Install
+        run: npm ci
+      - name: Select Deploy Target
+        id: select
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          DEPLOY_PROJECT: ${{ github.event.inputs.project || '' }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before || '' }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run deploy:select -- --provider aws
+
+  deploy:
+    needs: detect
+    if: needs.detect.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ needs.detect.outputs.environment_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,24 +72,21 @@ jobs:
           cache: "npm"
       - name: Install
         run: npm ci
-      - name: Build Lambda Artifact
-        run: ./scripts/build-aws-artifact.sh
+      - name: Build AWS Artifact
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          DEPLOY_PROJECT: ${{ needs.detect.outputs.project_key }}
+        run: ./scripts/build-aws-artifact.sh "${{ needs.detect.outputs.project_key }}"
       - name: Configure AWS
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ inputs.region || 'us-east-1' }}
-      - name: Upload Artifact
-        run: |
-          aws s3 cp dist/aws-hello-world.zip \
-            s3://${{ inputs.s3-bucket || secrets.AWS_LAMBDA_ARTIFACT_BUCKET }}/hello-world/aws-hello-world.zip
-      - name: Deploy CloudFormation
-        run: |
-          aws cloudformation deploy \
-            --stack-name ${{ inputs.stack-name || 'hello-world' }} \
-            --template-file infra/aws/hello-world.yaml \
-            --capabilities CAPABILITY_NAMED_IAM \
-            --parameter-overrides \
-              LambdaCodeS3Bucket=${{ inputs.s3-bucket || secrets.AWS_LAMBDA_ARTIFACT_BUCKET }} \
-              LambdaCodeS3Key=hello-world/aws-hello-world.zip
+          aws-region: ${{ needs.detect.outputs.aws_region }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+      - name: Deploy with CDK
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          PROJECT_DIR: ${{ needs.detect.outputs.project_dir }}
+        run: >
+          npx cdk deploy
+          --app "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/deploy/aws-cdk-app.ts"
+          --require-approval never

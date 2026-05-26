@@ -168,11 +168,19 @@ Explanation:
 
 - GitHub Actions is the default CI/CD pipeline.
 - CI runs tests on every push and pull request.
-- CI runs linting and type checks before deployment.
-- Deployment workflows trigger on push to `deploy/lambda` and `deploy/cloudflare`.
-- Manual runs (`workflow_dispatch`) are also supported.
+- CI runs linting, type checks, tests, and workspace builds before deployment.
+- Deployable workspaces must live under `funcs/` and define `.deploy.json`.
+- Deployment workflows infer deploy settings from `.deploy.json`, project files,
+  CI environment variables, and branch naming.
+- Deployment workflows trigger on push to `main` and `develop` when exactly one
+  deployable function changes.
+- Manual runs (`workflow_dispatch`) are also supported with a `project` input.
+- Branch to environment mapping:
+  - `main` → `production`
+  - `develop` → `staging`
+  - any other branch → `preview`
 - Required secrets:
-  - AWS: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_LAMBDA_ARTIFACT_BUCKET`
+  - AWS: `AWS_ROLE_TO_ASSUME`
   - Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 
 ## Local Development (Docker)
@@ -187,27 +195,25 @@ Explanation:
 
 ## Deployment From Scratch
 
-### AWS Lambda + DynamoDB
+### AWS Lambda via CDK
 
 Prerequisites:
 
-- AWS account with permissions for Lambda, API Gateway, DynamoDB, IAM, S3, CloudFormation
-- An S3 bucket for Lambda artifacts
-- GitHub Secrets:
-  - `AWS_ACCESS_KEY_ID`
-  - `AWS_SECRET_ACCESS_KEY`
-  - `AWS_LAMBDA_ARTIFACT_BUCKET`
+- AWS account bootstrapped for CDK and a role that GitHub Actions can assume
+- GitHub Secret:
+  - `AWS_ROLE_TO_ASSUME`
 
 Steps:
 
-1. Ensure the S3 bucket exists and the secrets are set.
-2. Push to branch `deploy/lambda` to trigger automatic deployment.
-3. Alternatively, run the workflow manually with inputs:
-   - `stack-name`, `s3-bucket`, `region`
+1. Add `.deploy.json` to the deployable function under `funcs/`.
+2. Ensure the function exposes an AWS entrypoint by convention (`src/handler.ts`)
+   or declares `handler` explicitly.
+3. Push to `main` or `develop` with changes in exactly one deployable function.
+4. Alternatively, run `Deploy AWS` manually with the `project` input.
 
 Outputs:
 
-- CloudFormation outputs the HTTP API endpoint.
+- CDK outputs the Lambda function name and function URL.
 
 ### Cloudflare Workers + Durable Objects
 
@@ -221,8 +227,9 @@ Prerequisites:
 Steps:
 
 1. Ensure `wrangler.toml` is configured (name, bindings).
-2. Push to branch `deploy/cloudflare` to trigger automatic deployment.
-3. Alternatively, run the workflow manually.
+2. Add `.deploy.json` to the deployable function under `funcs/`.
+3. Push to `main` or `develop` with changes in exactly one deployable function.
+4. Alternatively, run `Deploy Cloudflare` manually with the `project` input.
 
 ## Team Processes
 
