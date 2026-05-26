@@ -1,0 +1,36 @@
+{
+  "version": "53.0.0",
+  "files": {
+    "e836b17f8c39d754ff978a7ec33e59b1259b0dcd996b6a592b5f899c6f6d7019": {
+      "displayName": "Function/Code",
+      "source": {
+        "path": "asset.e836b17f8c39d754ff978a7ec33e59b1259b0dcd996b6a592b5f899c6f6d7019",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-eu-west-1-c68b9449": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-eu-west-1",
+          "objectKey": "e836b17f8c39d754ff978a7ec33e59b1259b0dcd996b6a592b5f899c6f6d7019.zip",
+          "region": "eu-west-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-eu-west-1"
+        }
+      }
+    },
+    "4dbe0a3cd95799d32412f0fd79b1fcb4d2a88e472de967216250990aaffa6b81": {
+      "displayName": "hello-world-staging-lambda Template",
+      "source": {
+        "path": "hello-world-staging-lambda.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-eu-west-1-15255ec6": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-eu-west-1",
+          "objectKey": "4dbe0a3cd95799d32412f0fd79b1fcb4d2a88e472de967216250990aaffa6b81.json",
+          "region": "eu-west-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-eu-west-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

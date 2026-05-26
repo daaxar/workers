@@ -230,7 +230,21 @@ function runtimeFromNodeVersion(version: string): string {
     throw new Error(`Unable to infer Node runtime from version "${version}"`);
   }
 
-  return `nodejs${match[1]}.x`;
+  const major = Number(match[1]);
+
+  if (major >= 22) {
+    return "nodejs22.x";
+  }
+
+  if (major >= 20) {
+    return "nodejs20.x";
+  }
+
+  if (major >= 18) {
+    return "nodejs18.x";
+  }
+
+  throw new Error(`Unsupported Node major version "${major}" for AWS Lambda runtime inference`);
 }
 
 export function detectRuntime(rootDir: string, projectDir: string, config: DeployConfig): string {

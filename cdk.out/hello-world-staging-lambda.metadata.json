@@ -1,0 +1,154 @@
+{
+  "/hello-world-staging-lambda": [
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:58:17)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/FunctionName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:79:3)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/FunctionUrl": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionUrl"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:83:3)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/Function/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Function76856677"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:65:14)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/Function/invoke-function-url": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctioninvokefunctionurlA70D8F37"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:75:26)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/Function/invoke-function": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctioninvokefunctionE13A6513"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:75:26)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/CDKMetadata/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadata"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib, node internals...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/Function/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionServiceRole675BB04A"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Function2 in aws-cdk-lib...",
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:65:14)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/hello-world-staging-lambda/Function/FunctionUrl/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FunctionFunctionUrl08F79AC9"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...WrappedClass.addFunctionUrl in aws-cdk-lib...",
+        "main (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:75:26)",
+        "<anonymous> (/tmp/workspace/daaxar/workers/scripts/deploy/aws-cdk-app.ts:88:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ]
+}

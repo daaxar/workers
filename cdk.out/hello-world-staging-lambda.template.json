@@ -1,0 +1,179 @@
+{
+ "Resources": {
+  "FunctionServiceRole675BB04A": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/Function/ServiceRole/Resource"
+   }
+  },
+  "Function76856677": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-eu-west-1"
+     },
+     "S3Key": "e836b17f8c39d754ff978a7ec33e59b1259b0dcd996b6a592b5f899c6f6d7019.zip"
+    },
+    "FunctionName": "hello-world-staging",
+    "Handler": "dist/index.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "FunctionServiceRole675BB04A",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "FunctionServiceRole675BB04A"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/Function/Resource",
+    "aws:asset:path": "asset.e836b17f8c39d754ff978a7ec33e59b1259b0dcd996b6a592b5f899c6f6d7019",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "FunctionFunctionUrl08F79AC9": {
+   "Type": "AWS::Lambda::Url",
+   "Properties": {
+    "AuthType": "NONE",
+    "TargetFunctionArn": {
+     "Fn::GetAtt": [
+      "Function76856677",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/Function/FunctionUrl/Resource"
+   }
+  },
+  "FunctioninvokefunctionurlA70D8F37": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunctionUrl",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Function76856677",
+      "Arn"
+     ]
+    },
+    "FunctionUrlAuthType": "NONE",
+    "Principal": "*"
+   },
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/Function/invoke-function-url"
+   }
+  },
+  "FunctioninvokefunctionE13A6513": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Function76856677",
+      "Arn"
+     ]
+    },
+    "InvokedViaFunctionUrl": true,
+    "Principal": "*"
+   },
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/Function/invoke-function"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/z2Lyw6CMBBFv4V9GREkrsXErQbimgylkhFoDdPKoum/m/panZNzc3PIyz1kCa6cyn5MJ+rANxblKHDl1k84dz2CPzktLRktjjf9959clyn2Ly5qmYmZjA6CcAZfm0nFITIILlpkVpbhECG4gMrJUdkKWQXxjo3FgfQQT2dnH84GoU2v4M6bZ76DbQlZcmeidHHa0qyg/vAFqd3la84AAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "hello-world-staging-lambda/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "FunctionName": {
+   "Value": {
+    "Ref": "Function76856677"
+   }
+  },
+  "FunctionUrl": {
+   "Value": {
+    "Fn::GetAtt": [
+     "FunctionFunctionUrl08F79AC9",
+     "FunctionUrl"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

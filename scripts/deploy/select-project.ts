@@ -1,4 +1,5 @@
 import { appendFile } from "node:fs/promises";
+import path from "node:path";
 
 import {
   getChangedFiles,
@@ -45,7 +46,7 @@ async function main(): Promise<void> {
 
     outputs.aws_region = target.aws?.region || "";
     outputs.environment_name = target.environmentName;
-    outputs.project_dir = target.projectDir;
+    outputs.project_dir = path.relative(rootDir, target.projectDir);
     outputs.project_key = target.projectKey;
     outputs.project_name = target.config.name;
     outputs.should_deploy = "true";

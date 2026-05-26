@@ -11,6 +11,5 @@ fi
 
 node \
   -r ts-node/register/transpile-only \
-  -r tsconfig-paths/register \
   "$ROOT_DIR/scripts/deploy/build-aws-artifact.ts" \
   --project "$PROJECT"

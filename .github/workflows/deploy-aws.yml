@@ -85,8 +85,8 @@ jobs:
       - name: Deploy with CDK
         env:
           BRANCH_NAME: ${{ github.ref_name }}
-          PROJECT_DIR: ${{ needs.detect.outputs.project_dir }}
+          PROJECT_DIR: ${{ github.workspace }}/${{ needs.detect.outputs.project_dir }}
         run: >
           npx cdk deploy
-          --app "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/deploy/aws-cdk-app.ts"
+          --app "node -r ts-node/register/transpile-only scripts/deploy/aws-cdk-app.ts"
           --require-approval never

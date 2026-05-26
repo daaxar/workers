@@ -70,7 +70,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Deploy Worker
-        working-directory: ${{ needs.detect.outputs.project_dir }}
+        working-directory: ${{ github.workspace }}/${{ needs.detect.outputs.project_dir }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
